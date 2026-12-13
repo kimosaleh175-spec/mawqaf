@@ -36,41 +36,52 @@ header{display:flex;justify-content:space-between;align-items:center}
 #come{width:100%;font-size:2.4rem;border-color:var(--go)}
 #come[aria-pressed="true"]{background:var(--go);border-color:var(--go);color:var(--on)}
 [hidden]{display:none!important}
+.cars span{display:flex;flex-direction:column;align-items:center;font-weight:800;line-height:1.2}
+#mine{justify-content:center;margin-bottom:10px}
+.face{width:96px;height:96px;border-radius:50%;object-fit:cover}
+.cars .face{width:48px;height:48px}
+#who{display:flex;flex-direction:column;align-items:center;font-size:1.4rem;font-weight:800}
+#profile{margin-top:14px}
+#name{font:inherit;font-weight:700;min-height:56px;min-width:0;box-sizing:border-box;text-align:center;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg)}
+#pick{min-height:56px;border:3px solid var(--line);border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer}
+button{font-size:2.2rem}
+.seat{font-size:2.2rem;background:transparent;border:2px solid var(--line)}
+h1{font-size:2rem}
+.cars{font-size:2.4rem}
+.cars bdi{font-size:1.2rem}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
-<svg hidden xmlns="http://www.w3.org/2000/svg" style="display:none">
-<symbol id="man" viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></symbol>
-<symbol id="bus" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h12q2 0 3 2l3 5v7h-2a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0H2zm3 2v4h4V8zm6 0v4h4V8zm6 0v4h3l-2-4z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
-<symbol id="wheel" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 0 1 7.8 6H4.200A8 8 0 0 1 12 4zM4.200 13q5 0 6.300 6.900A8 8 0 0 1 4.200 13zm9.3 6.9q1.300-6.900 6.300-6.900a8 8 0 0 1-6.300 6.900z"/></symbol>
-<symbol id="clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path d="M10.500 6h3v5.400l4 2.300-1.500 2.600-5.500-3.200z"/></symbol>
-<symbol id="out" viewBox="0 0 24 24"><path d="M10 4v5H1v6h9v5l13-8z"/></symbol>
-<symbol id="in" viewBox="0 0 24 24"><path d="M9 1h6v11h5l-8 11-8-11h5z"/></symbol>
-<symbol id="speaker" viewBox="0 0 24 24"><path d="M2 8h5l7-6v20l-7-6H2zm15-1q5 5 0 10l-2-2q3-3 0-6z"/></symbol>
-</svg>
 <main dir="rtl" lang="ar">
   <header>
-    <h1>موقف البلد</h1>
+    <h1 aria-label="موقف البلد">🚐 🅿️</h1>
     <p class="note" id="net"></p>
   </header>
   <div class="row" id="tabs" hidden>
-    <button id="tabR" aria-pressed="true" aria-label="أنا راكب"><svg aria-hidden="true"><use href="#man"/></svg></button>
-    <button id="tabD" aria-pressed="false" aria-label="أنا السواق"><svg aria-hidden="true"><use href="#wheel"/></svg></button>
+    <button id="tabR" aria-pressed="true" aria-label="أنا راكب">🧍</button>
+    <button id="tabD" aria-pressed="false" aria-label="أنا السواق">👨‍✈️</button>
   </div>
   <section class="card" aria-live="polite">
+    <div class="big" id="first"></div>
+    <div id="who"></div>
     <div class="seats" id="seats" role="img"></div>
     <div class="big" id="count"></div>
     <div class="big" id="eta"></div>
     <div class="cars" id="queue" role="img"></div>
     <div class="big" id="waiting" role="img"></div>
-    <div class="upd"><svg aria-hidden="true"><use href="#clock"/></svg><span id="upd"></span></div>
+    <div class="upd">🕒<span id="upd"></span></div>
   </section>
-  <button id="come" aria-pressed="false" aria-label="أنا جاي"><span aria-hidden="true">🙋</span><span>أنا جاي</span></button>
+  <button id="come" aria-pressed="false" aria-label="أنا جاي">🙋</button>
   <section id="driver" hidden>
+    <div class="big" id="mine"></div>
     <div class="row">
-      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg></button>
-      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg></button>
-      <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus"><svg aria-hidden="true"><use href="#out"/></svg></span></button>
-      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg></button>
+      <button id="add" aria-label="راكب ركب">➕🧍</button>
+      <button id="sub" aria-label="شيل راكب">➖🧍</button>
+      <button id="go" aria-label="العربية طلعت">🚐💨</button>
+      <button id="arr" aria-label="عربية وصلت">⬇️🚐</button>
+    </div>
+    <div class="row" id="profile">
+      <input id="name" maxlength="30" placeholder="✏️ 👤" aria-label="اسم السواق">
+      <label id="pick" aria-label="صورة السواق">📷<input id="photo" type="file" accept="image/*" hidden></label>
     </div>
   </section>
 </main>
@@ -80,10 +91,14 @@ const URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
 const KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
 
 const SEATS=14;
-let s={cars:0,riders:0,times:[],at:null},pin='',busy=false;
+const cars={},photos={};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const face=id=>photos[id]&&photos[id].src?`<img class="face" alt="" src="${photos[id].src}">`:'';
+let s={queue:[],riders:0,times:[],at:null},pin='',mine=0,busy=false;
 const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString('ar-EG');
-const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+const E={man:'🧍',bus:'🚐',wheel:'👨‍✈️',clock:'⏳',out:'💨',in:'⬇️'};
+const icon=n=>`<span aria-hidden="true">${E[n]}</span>`;
 async function api(path,body){
   const r=await fetch(URL_DB+'/rest/v1/'+path,{method:body?'POST':'GET',cache:'no-store',
     headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
@@ -96,34 +111,69 @@ function perRider(){
   return Math.min(10,Math.max(.5,(t[t.length-1]-t[0])/(t.length-1)/60000));
 }
 function draw(){
-  const known=!!s.at,has=s.cars>0,r=has?s.riders:0;
-  $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${icon('man')}</div>`).join('');
+  const known=!!s.at,q=s.queue,has=q.length>0,r=has?s.riders:0;
+  $('first').innerHTML=has?`${icon('bus')}<bdi>${num(q[0])}</bdi>`:'';
+  $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${i<r?'🧍':'💺'}</div>`).join('');
   $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
-  $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
-  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
-  $('queue').innerHTML=icon('bus').repeat(Math.max(0,s.cars-1));
+  $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span>❌</span>${icon('bus')}`;
+  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))}</span>`;
+  $('queue').innerHTML=q.slice(1).map(id=>`<span>${face(id)||icon('bus')}<bdi>${num(id)}</bdi></span>`).join('');
   if(known){
     const d=new Date(s.at);
     $('upd').textContent=d.toLocaleString('ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'});
     $('upd').parentElement.classList.toggle('old',Date.now()-d>30*60000);
   }
-  $('add').disabled=busy||!has||r>=SEATS;
-  $('sub').disabled=busy||!has||r<=0;
-  $('go').disabled=busy||!has;
-  $('arr').disabled=busy||s.cars>=7;
+  $('who').innerHTML=has?face(q[0])+`<span>${esc(cars[q[0]].name||'')}</span>`:'';
+  if(mine&&cars[mine]&&document.activeElement!==$('name'))$('name').value=cars[mine].name||'';
+  const pos=q.indexOf(mine);
+  $('mine').innerHTML=mine?`${icon('wheel')}${icon('bus')}<bdi>${num(mine)}</bdi>${pos===0?'<span>✅</span>':pos>0?`${icon('clock')}<bdi>${num(pos)}</bdi>`:'<span>❌</span>'}`:'';
+  $('add').disabled=busy||pos!==0||r>=SEATS;
+  $('sub').disabled=busy||pos!==0||r<=0;
+  $('go').disabled=busy||pos<0;
+  $('arr').disabled=busy||!mine||pos>=0;
+}
+async function fetchState(){
+  const rows=await api('cars?select=id,riders,arrived_at,times,at,name,photo_at');
+  for(const c of rows){
+    cars[c.id]=c;
+    // الصورة بتتحمل بس لما تتغير، عشان باقة النت
+    if(c.photo_at&&photos[c.id]?.at!==c.photo_at){
+      const [p]=await api('cars?select=photo&id=eq.'+c.id);photos[c.id]={at:c.photo_at,src:p.photo};
+    }
+  }
+  const q=rows.filter(c=>c.arrived_at).sort((a,b)=>new Date(a.arrived_at)-new Date(b.arrived_at)||a.id-b.id);
+  const at=rows.map(c=>c.at).sort((a,b)=>new Date(a)-new Date(b)).pop();
+  s={queue:q.map(c=>c.id),riders:q[0]?q[0].riders:0,times:q[0]?q[0].times:[],at};
 }
 async function load(){
   if(busy)return;
-  try{const rows=await api('station?id=eq.1&select=*');if(!busy)s=rows[0];$('net').textContent=''}
+  try{await fetchState();$('net').textContent=''}
   catch(e){$('net').textContent='⚠️ 📶'}
   draw();
 }
 async function act(a){
   busy=true;draw();
-  try{s=await api('rpc/act',{p_pin:pin,p_action:a});$('net').textContent=''}
+  try{await api('rpc/act',{p_pin:pin,p_action:a});await fetchState();$('net').textContent=''}
   catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶'}
   busy=false;draw();
 }
+for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
+async function saveProfile(body){
+  try{await api('rpc/set_profile',{p_pin:pin,...body});await fetchState();$('net').textContent='✅'}
+  catch(e){$('net').textContent='⚠️ 📶'}
+  draw();
+}
+$('name').onchange=()=>saveProfile({p_name:$('name').value});
+$('photo').onchange=async()=>{
+  const f=$('photo').files[0];if(!f)return;
+  try{
+    const img=await createImageBitmap(f),n=Math.min(img.width,img.height),c=document.createElement('canvas');
+    c.width=c.height=240;
+    c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,240,240);
+    await saveProfile({p_photo:c.toDataURL('image/jpeg',.7)});
+  }catch(e){$('net').textContent='⚠️ 📷'}
+  $('photo').value='';
+};
 let device='',since=0;
 try{device=localStorage.getItem('device')||'';since=+localStorage.getItem('since')||0}catch(e){}
 if(!device){device=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('device',device)}catch(e){}}
@@ -139,21 +189,22 @@ async function coming(on){
   $('come').setAttribute('aria-pressed',isComing());
 }
 $('come').onclick=()=>coming(!isComing());
-for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
 function tab(d){$('come').hidden=d;$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d)}
 $('tabR').onclick=()=>tab(false);
-const driverLink=location.hash==='#driver';
+// لينك السواق الخاص: #d وبعده رقمه السري
+const linkPin=(location.hash.match(/^#d(\d{6})$/)||[])[1];
+const driverLink=location.hash==='#driver'||!!linkPin;
 async function openDriver(){
   if(!pin){
     let p='';try{p=localStorage.getItem('pin')||''}catch(e){}
-    p=p||prompt('الرقم السري 🔑');if(!p)return;
-    try{await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent='';try{localStorage.setItem('pin',p)}catch(e){}}
+    p=linkPin||p||prompt('🔑 🔢');if(!p)return;
+    try{mine=await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent='';try{localStorage.setItem('pin',p)}catch(e){}}
     catch(e){
       if(e.message==='28000'){try{localStorage.removeItem('pin')}catch(x){}$('net').textContent='⛔ 🔑'}
       else $('net').textContent='⚠️ 📶';
       return}
   }
-  tab(true);
+  tab(true);draw();
 }
 $('tabD').onclick=openDriver;
 $('tabs').hidden=!driverLink;
