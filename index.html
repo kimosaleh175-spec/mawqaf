@@ -35,6 +35,7 @@ header{display:flex;justify-content:space-between;align-items:center}
 .old{color:var(--stop);font-weight:800}
 #come{width:100%;font-size:2.4rem;border-color:var(--go)}
 #come[aria-pressed="true"]{background:var(--go);border-color:var(--go);color:var(--on)}
+[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
 <svg hidden xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -51,7 +52,7 @@ header{display:flex;justify-content:space-between;align-items:center}
     <h1>موقف البلد</h1>
     <p class="note" id="net"></p>
   </header>
-  <div class="row">
+  <div class="row" id="tabs" hidden>
     <button id="tabR" aria-pressed="true" aria-label="أنا راكب"><svg aria-hidden="true"><use href="#man"/></svg></button>
     <button id="tabD" aria-pressed="false" aria-label="أنا السواق"><svg aria-hidden="true"><use href="#wheel"/></svg></button>
   </div>
@@ -141,15 +142,24 @@ $('come').onclick=()=>coming(!isComing());
 for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
 function tab(d){$('come').hidden=d;$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d)}
 $('tabR').onclick=()=>tab(false);
-$('tabD').onclick=async()=>{
+const driverLink=location.hash==='#driver';
+async function openDriver(){
   if(!pin){
-    const p=prompt('الرقم السري 🔑');if(!p)return;
-    try{await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent=''}
-    catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶';return}
+    let p='';try{p=localStorage.getItem('pin')||''}catch(e){}
+    p=p||prompt('الرقم السري 🔑');if(!p)return;
+    try{await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent='';try{localStorage.setItem('pin',p)}catch(e){}}
+    catch(e){
+      if(e.message==='28000'){try{localStorage.removeItem('pin')}catch(x){}$('net').textContent='⛔ 🔑'}
+      else $('net').textContent='⚠️ 📶';
+      return}
   }
   tab(true);
-};
+}
+$('tabD').onclick=openDriver;
+$('tabs').hidden=!driverLink;
+addEventListener('hashchange',()=>location.reload());
 const refresh=()=>{load();coming(null)};
 draw();refresh();setInterval(refresh,10000);
+if(driverLink)openDriver();
 </script>
 </html>
