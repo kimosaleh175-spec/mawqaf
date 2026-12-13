@@ -42,6 +42,9 @@ header{display:flex;justify-content:space-between;align-items:center}
 .cars .face{width:48px;height:48px}
 #who{display:flex;flex-direction:column;align-items:center;font-size:1.4rem;font-weight:800}
 #profile{margin-top:14px}
+#count{gap:28px}
+#pick{grid-column:1/-1}
+#name{font-size:1.2rem}
 #name{font:inherit;font-weight:700;min-height:56px;min-width:0;box-sizing:border-box;text-align:center;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg)}
 #pick{min-height:56px;border:3px solid var(--line);border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer}
 button{font-size:2.2rem}
@@ -80,7 +83,8 @@ h1{font-size:2rem}
       <button id="arr" aria-label="عربية وصلت">⬇️🚐</button>
     </div>
     <div class="row" id="profile">
-      <input id="name" maxlength="30" placeholder="✏️ 👤" aria-label="اسم السواق">
+      <input id="name" maxlength="30" placeholder="✏️ اكتب اسمك" aria-label="اسم السواق">
+      <button id="save" aria-label="احفظ الاسم">💾</button>
       <label id="pick" aria-label="صورة السواق">📷<input id="photo" type="file" accept="image/*" hidden></label>
     </div>
   </section>
@@ -106,7 +110,8 @@ async function api(path,body){
   return r.json();
 }
 function perRider(){
-  const t=s.times.slice(-5);
+  // نسبة وتناسب: الوقت اللي فات ÷ عدد اللي ركبوا
+  const t=s.times;
   if(t.length<3)return 2;
   return Math.min(10,Math.max(.5,(t[t.length-1]-t[0])/(t.length-1)/60000));
 }
@@ -115,7 +120,7 @@ function draw(){
   $('first').innerHTML=has?`${icon('bus')}<bdi>${num(q[0])}</bdi>`:'';
   $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${i<r?'🧍':'💺'}</div>`).join('');
   $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
-  $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span>❌</span>${icon('bus')}`;
+  $('count').innerHTML=!known?'…':has?`<span>🧍<bdi>${num(r)}</bdi></span><span>💺<bdi>${num(SEATS-r)}</bdi></span>`:`<span>❌</span>${icon('bus')}`;
   $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))}</span>`;
   $('queue').innerHTML=q.slice(1).map(id=>`<span>${face(id)||icon('bus')}<bdi>${num(id)}</bdi></span>`).join('');
   if(known){
@@ -163,7 +168,14 @@ async function saveProfile(body){
   catch(e){$('net').textContent='⚠️ 📶'}
   draw();
 }
-$('name').onchange=()=>saveProfile({p_name:$('name').value});
+async function saveName(){
+  const b=$('save');b.textContent='⏳';
+  await saveProfile({p_name:$('name').value});
+  b.textContent=$('net').textContent==='✅'?'✅':'⚠️';
+  setTimeout(()=>b.textContent='💾',2000);
+}
+$('save').onclick=saveName;
+$('name').onkeydown=e=>{if(e.key==='Enter')saveName()};
 $('photo').onchange=async()=>{
   const f=$('photo').files[0];if(!f)return;
   try{
