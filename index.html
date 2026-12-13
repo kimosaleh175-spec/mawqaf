@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>موقف البلد</title>
+<style>
+/* layout: one phone-width column, rider/driver tabs, seat map as the hero */
+:root{--bg:#eef2f1;--card:#ffffff;--fg:#14252b;--muted:#566a70;--accent:#0b6e75;--on:#ffffff;--seat:#f2b01e;--line:#cbd8d7;--go:#1c8a47;--stop:#c23b2c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
+main{max-width:26rem;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:1.5rem}p{margin:0}
+.note{color:var(--muted);font-size:.85rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;min-height:76px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr}
+button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on)}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:3px solid var(--seat);outline-offset:2px}
+svg{width:44px;height:44px;fill:currentColor;flex:none}
+.plus{color:var(--go)}.minus{color:var(--stop)}
+.sign{font-size:2.6rem;font-weight:800;line-height:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.seats{box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px}
+.seat{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--line)}
+.seat svg{width:80%;height:80%}
+.seat.full{background:var(--seat);color:#14252b}
+.big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
+.cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
+.upd{color:var(--muted);display:flex;align-items:center;gap:6px}
+.upd svg{width:20px;height:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+.note{color:var(--muted);font-size:.8rem;margin:0}
+#say{min-height:56px;width:100%}
+.old{color:var(--stop);font-weight:800}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
+<svg hidden xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="man" viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></symbol>
+<symbol id="bus" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h12q2 0 3 2l3 5v7h-2a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0H2zm3 2v4h4V8zm6 0v4h4V8zm6 0v4h3l-2-4z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="wheel" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 0 1 7.8 6H4.200A8 8 0 0 1 12 4zM4.200 13q5 0 6.300 6.900A8 8 0 0 1 4.200 13zm9.3 6.9q1.300-6.900 6.300-6.900a8 8 0 0 1-6.300 6.900z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path d="M10.500 6h3v5.400l4 2.300-1.500 2.600-5.500-3.200z"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M10 4v5H1v6h9v5l13-8z"/></symbol>
+<symbol id="in" viewBox="0 0 24 24"><path d="M9 1h6v11h5l-8 11-8-11h5z"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M2 8h5l7-6v20l-7-6H2zm15-1q5 5 0 10l-2-2q3-3 0-6z"/></symbol>
+</svg>
+<main dir="rtl" lang="ar">
+  <header>
+    <h1>موقف البلد</h1>
+    <p class="note" id="net"></p>
+  </header>
+  <div class="row">
+    <button id="tabR" aria-pressed="true" aria-label="أنا راكب"><svg aria-hidden="true"><use href="#man"/></svg></button>
+    <button id="tabD" aria-pressed="false" aria-label="أنا السواق"><svg aria-hidden="true"><use href="#wheel"/></svg></button>
+  </div>
+  <section class="card" aria-live="polite">
+    <div class="seats" id="seats" role="img"></div>
+    <div class="big" id="count"></div>
+    <div class="big" id="eta"></div>
+    <div class="cars" id="queue" role="img"></div>
+    <div class="upd"><svg aria-hidden="true"><use href="#clock"/></svg><span id="upd"></span></div>
+  </section>
+  <section id="driver" hidden>
+    <div class="row">
+      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg></button>
+      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg></button>
+      <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus"><svg aria-hidden="true"><use href="#out"/></svg></span></button>
+      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg></button>
+    </div>
+  </section>
+</main>
+<script>
+// حط هنا بيانات مشروعك من Supabase
+const URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
+const KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
+
+const SEATS=14;
+let s={cars:0,riders:0,times:[],at:null},pin='',busy=false;
+const $=id=>document.getElementById(id);
+const num=n=>n.toLocaleString('ar-EG');
+const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+async function api(path,body){
+  const r=await fetch(URL_DB+'/rest/v1/'+path,{method:body?'POST':'GET',cache:'no-store',
+    headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.code||r.status)}
+  return r.json();
+}
+function perRider(){
+  const t=s.times.slice(-5);
+  if(t.length<3)return 2;
+  return Math.min(10,Math.max(.5,(t[t.length-1]-t[0])/(t.length-1)/60000));
+}
+function draw(){
+  const known=!!s.at,has=s.cars>0,r=has?s.riders:0;
+  $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${icon('man')}</div>`).join('');
+  $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
+  $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
+  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
+  $('queue').innerHTML=icon('bus').repeat(Math.max(0,s.cars-1));
+  if(known){
+    const d=new Date(s.at);
+    $('upd').textContent=d.toLocaleString('ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'});
+    $('upd').parentElement.classList.toggle('old',Date.now()-d>30*60000);
+  }
+  $('add').disabled=busy||!has||r>=SEATS;
+  $('sub').disabled=busy||!has||r<=0;
+  $('go').disabled=busy||!has;
+  $('arr').disabled=busy||s.cars>=7;
+}
+async function load(){
+  if(busy)return;
+  try{const rows=await api('station?id=eq.1&select=*');if(!busy)s=rows[0];$('net').textContent=''}
+  catch(e){$('net').textContent='⚠️ 📶'}
+  draw();
+}
+async function act(a){
+  busy=true;draw();
+  try{s=await api('rpc/act',{p_pin:pin,p_action:a});$('net').textContent=''}
+  catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶'}
+  busy=false;draw();
+}
+for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
+function tab(d){$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d)}
+$('tabR').onclick=()=>tab(false);
+$('tabD').onclick=async()=>{
+  if(!pin){
+    const p=prompt('الرقم السري 🔑');if(!p)return;
+    try{await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent=''}
+    catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶';return}
+  }
+  tab(true);
+};
+draw();load();setInterval(load,10000);
+</script>
+</html>
