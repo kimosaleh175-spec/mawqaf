@@ -132,10 +132,13 @@ const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString('ar-EG');
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 async function api(path,body){
-  const r=await fetch(URL_DB+'/rest/v1/'+path,{method:body?'POST':'GET',cache:'no-store',
-    headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
-  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.code||r.status)}
-  return r.json();
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(URL_DB+'/rest/v1/'+path,{method:body?'POST':'GET',cache:'no-store',signal:ctl.signal,
+      headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.code||r.status)}
+    return r.json();
+  }finally{clearTimeout(to)}
 }
 function perRider(){
   const t=s.times.slice(-5);
@@ -152,6 +155,8 @@ function draw(){
   $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
   $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
   $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
+  $('eta').style.cursor=has&&r>=SEATS?'pointer':'';
+  $('eta').setAttribute('aria-label',has&&r>=SEATS?'العربية مليانة، دوس تطلع':'');
   $('queue').innerHTML=icon('bus').repeat(Math.max(0,s.cars-1));
   if(known){
     const d=new Date(s.at);
@@ -206,12 +211,19 @@ $('comeBtn').onclick=async()=>{
   busyCome=false;draw();
 };
 async function act(a){
+  if(busy)return;
   busy=true;draw();
-  try{s=await api('rpc/act',{p_pin:pin,p_action:a});$('net').textContent='';if(a==='go'){coming=0;await loadComing()}}
-  catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶'}
-  busy=false;draw();
+  try{
+    s=await api('rpc/act',{p_pin:pin,p_action:a});
+    $('net').textContent='';
+    if(a==='go'){coming=0;await loadComing()}
+  }catch(e){
+    if(e.message==='28000'){pin='';$('net').textContent='⛔ 🔑';showPin()}
+    else $('net').textContent='⚠️ 📶';
+  }finally{busy=false;draw()}
 }
 for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
+$('eta').onclick=()=>{if(s.cars>0&&s.riders>=SEATS){if(pin)act('go');else showPin()}};
 function tab(d){$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d);draw()}
 $('tabR').onclick=()=>tab(false);
 function pinDots(){$('pinDots').textContent=pinBuf?'●'.repeat(pinBuf.length):'○';$('pinDots').classList.remove('bad');$('pinOk').disabled=pinBusy||pinBuf.length<4}
