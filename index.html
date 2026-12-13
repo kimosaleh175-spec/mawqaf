@@ -25,6 +25,14 @@ svg{width:44px;height:44px;fill:currentColor;flex:none}
 .seat{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--line)}
 .seat svg{width:80%;height:80%}
 .seat.full{background:var(--seat);color:#14252b}
+#carWrap{width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
+#loadCar{position:relative;display:flex;justify-content:center;color:var(--accent)}
+#loadCar svg{width:6.5rem;height:6.5rem}
+#loadCar.full{color:var(--go)}
+#loadCar.none{color:var(--muted)}
+#loadCar .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;font-weight:900;color:var(--stop)}
+button.hot{background:var(--go);border-color:var(--go);color:var(--on)}
+button.hot .plus{color:var(--on)}
 .big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
 .cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
 .upd{color:var(--muted);display:flex;align-items:center;gap:6px}
@@ -67,7 +75,10 @@ header{display:flex;justify-content:space-between;align-items:center}
     <button id="tabD" aria-pressed="false" aria-label="أنا السواق"><svg aria-hidden="true"><use href="#wheel"/></svg></button>
   </div>
   <section class="card" aria-live="polite">
-    <div class="seats" id="seats" role="img"></div>
+    <div id="carWrap">
+      <div id="loadCar" role="img"></div>
+      <div class="seats" id="seats" role="img"></div>
+    </div>
     <div class="big" id="count"></div>
     <div class="big" id="eta"></div>
     <div class="cars" id="queue" role="img"></div>
@@ -133,6 +144,10 @@ function perRider(){
 }
 function draw(){
   const known=!!s.at,has=s.cars>0,r=has?s.riders:0;
+  $('loadCar').className=!known?'none':!has?'none':r>=SEATS?'full':'';
+  $('loadCar').innerHTML=icon('bus')+(known&&!has?'<span class="x">✕</span>':'');
+  $('loadCar').setAttribute('aria-label',!known?'جار التحميل':has?'عربية بتحمل':'مفيش عربية');
+  $('seats').style.display=known&&!has?'none':'';
   $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${icon('man')}</div>`).join('');
   $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
   $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
@@ -159,6 +174,7 @@ function draw(){
   $('sub').disabled=busy||!has||r<=0;
   $('go').disabled=busy||!has;
   $('arr').disabled=busy||s.cars>=7;
+  $('arr').classList.toggle('hot',known&&s.cars===0&&!busy);
 }
 async function loadComing(){
   const my=comeSeq;
