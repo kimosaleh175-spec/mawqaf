@@ -36,8 +36,12 @@ button.hot .plus{color:var(--on)}
 #driver button{flex-direction:column;gap:2px}
 button .lbl{font-size:1.05rem;font-weight:800;line-height:1.2}
 .flip svg{transform:scaleX(-1)}
-#errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none}
+#errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none;text-align:center}
 #errBox.show{display:block}
+#errBox.ok{color:var(--go)}
+#errBox.err{color:var(--stop)}
+#errBox.wait{color:var(--accent)}
+#errBox small{display:block;font-size:.85rem;font-weight:400;direction:ltr;word-break:break-all}
 #lockBtn{width:100%;min-height:56px;font-size:1.6rem}
 .big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
 .cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
@@ -135,8 +139,17 @@ function device(){
 }
 comeAt=Number(readStore('mawqaf_come_at'))||0;
 pin=readStore('mawqaf_pin')||'';
-let errTo=0;
-function showErr(t){const e=$('errBox');e.textContent=t;e.classList.add('show');clearTimeout(errTo);errTo=setTimeout(()=>e.classList.remove('show'),3000)}
+let errTo=0,errKind='';
+function showErr(t,kind,small){
+  const e=$('errBox');errKind=kind||'err';
+  e.innerHTML=t+(small?`<small>${small}</small>`:'');
+  e.className='show '+errKind;
+  clearTimeout(errTo);
+  if(errKind==='ok')errTo=setTimeout(()=>{e.className='';errKind=''},2500);
+}
+function clearErr(){const e=$('errBox');e.className='';e.textContent='';errKind=''}
+window.addEventListener('error',ev=>{try{showErr('🐛','err',String(ev.message||'').slice(0,60))}catch(_){}});
+window.addEventListener('unhandledrejection',ev=>{try{showErr('🐛','err',String(ev.reason&&ev.reason.message||ev.reason||'').slice(0,60))}catch(_){}});
 function comeActive(){return comeAt>0&&Date.now()-comeAt<COME_MS}
 function fmtLeft(){const s=Math.ceil(Math.max(0,COME_MS-(Date.now()-comeAt))/1000);return num(Math.floor(s/60))+':'+String(num(s%60)).padStart(2,'٠')}
 const $=id=>document.getElementById(id);
@@ -207,7 +220,7 @@ async function loadComing(){
 }
 async function load(){
   if(busy)return;
-  try{const rows=await api('station?id=eq.1&select=*');if(!busy)s=rows[0];$('net').textContent=''}
+  try{const rows=await api('station?id=eq.1&select=*');if(!busy)s=rows[0];$('net').textContent='';if(errKind==='err'&&$('errBox').textContent.startsWith('⚠️'))clearErr()}
   catch(e){$('net').textContent='⚠️ 📶'}
   await loadComing();
   draw();
@@ -224,14 +237,15 @@ $('comeBtn').onclick=async()=>{
 };
 async function act(a){
   if(busy)return;
-  busy=true;draw();
+  busy=true;draw();showErr('⏳','wait');
   try{
     s=await api('rpc/act',{p_pin:pin,p_action:a});
     $('net').textContent='';
     if(a==='go'){coming=0;await loadComing()}
+    showErr('✓','ok');
   }catch(e){
-    if(e.message==='28000'){pin='';store('mawqaf_pin',null);$('net').textContent='⛔ 🔑';showErr('⛔ 🔑');showPin()}
-    else{$('net').textContent='⚠️ 📶';showErr('⚠️ 📶')}
+    if(e.message==='28000'){pin='';store('mawqaf_pin',null);$('net').textContent='⛔ 🔑';showErr('⛔ 🔑','err');showPin()}
+    else{$('net').textContent='⚠️ 📶';showErr('⚠️ 📶','err',String(e.message||'').slice(0,60))}
   }finally{busy=false;draw()}
 }
 for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
