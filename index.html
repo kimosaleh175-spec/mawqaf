@@ -1,51 +1,58 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>موقف البلد</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
 <style>
 :root{--bg:#eef2f1;--card:#ffffff;--fg:#14252b;--muted:#566a70;--accent:#0b6e75;--on:#ffffff;--seat:#f2b01e;--line:#cbd8d7;--go:#1c8a47;--stop:#c23b2c}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}}
+*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
 main{max-width:26rem;margin:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:1.5rem}p{margin:0}
 .note{color:var(--muted);font-size:.85rem;text-align:center}
 header{display:flex;justify-content:space-between;align-items:center}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 button{font:inherit;min-height:76px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr}
 button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on)}
 button:disabled{opacity:.3;cursor:default}
 button:focus-visible{outline:3px solid var(--seat);outline-offset:2px}
 svg{width:44px;height:44px;fill:currentColor;flex:none}
 .plus{color:var(--go)}.minus{color:var(--stop)}
-.sign{font-size:2.6rem;font-weight:800;line-height:1}
+.sign{font-size:2.6rem;font-weight:900;line-height:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center}
-#carWrap{width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
 #loadCar{position:relative;display:flex;justify-content:center;color:var(--accent)}
-#loadCar svg{width:6.5rem;height:6.5rem}
+#loadCar svg{width:7rem;height:7rem}
 #loadCar.full{color:var(--go)}
 #loadCar.none{color:var(--muted)}
 #loadCar .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;font-weight:900;color:var(--stop)}
-.seats{box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px}
 .seat{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--line)}
 .seat svg{width:80%;height:80%}
 .seat.full{background:var(--seat);color:#14252b}
-.big{font-size:3rem;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:10px}
+.big{font-size:3rem;font-weight:900;line-height:1.1;display:flex;align-items:center;gap:10px}
 .cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
 .upd{color:var(--muted);display:flex;align-items:center;gap:6px}
 .upd svg{width:20px;height:20px}
 .old{color:var(--stop);font-weight:800}
 #coming{min-height:52px}
 #coming .enough{color:var(--go)}
-#comeBtn{width:100%;min-height:96px;font-size:1.6rem;font-weight:800}
+#comeBtn{width:100%;min-height:110px;font-size:1.8rem;font-weight:900;border-width:4px}
 #comeBtn[aria-pressed="true"]{border-color:var(--go);background:var(--go);color:var(--on)}
 #comeBtn[aria-pressed="true"] .plus{color:var(--on)}
+#driver{display:flex;flex-direction:column;gap:12px}
 #driver button{flex-direction:column;gap:2px}
-button .lbl{font-size:1.05rem;font-weight:800;line-height:1.2}
+button .lbl{font-size:1.1rem;font-weight:900;line-height:1.2}
+#goBtn{width:100%;min-height:120px;background:var(--go);border-color:var(--go);color:var(--on);font-size:2rem;font-weight:900}
+#goBtn svg{width:56px;height:56px}
+#goBtn .plus{color:var(--on)}
 .flip svg{transform:scaleX(-1)}
-button.hot{background:var(--go);border-color:var(--go);color:var(--on)}
-button.hot .plus{color:var(--on)}
+#arrBtn.hot{background:var(--go);border-color:var(--go);color:var(--on)}
+#arrBtn.hot .plus{color:var(--on)}
 #lockBtn{width:100%;min-height:56px;font-size:1.6rem}
 #errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none;text-align:center}
 #errBox.show{display:block}
@@ -53,16 +60,17 @@ button.hot .plus{color:var(--on)}
 #errBox.err{color:var(--stop)}
 #errBox.wait{color:var(--accent)}
 #errBox small{display:block;font-size:.85rem;font-weight:400;direction:ltr;word-break:break-all}
-#pinPad{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px;box-sizing:border-box}
+#pinPad{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
 #pinPad[hidden]{display:none}
-.pinBox{background:var(--card);color:var(--fg);border-radius:20px;padding:20px;width:100%;max-width:22rem;display:flex;flex-direction:column;gap:14px;align-items:center;box-sizing:border-box}
+.pinBox{background:var(--card);color:var(--fg);border-radius:20px;padding:20px;width:100%;max-width:22rem;display:flex;flex-direction:column;gap:14px;align-items:center}
 #pinDots{font-size:2.2rem;letter-spacing:.35em;min-height:3rem;color:var(--accent);direction:ltr}
 #pinDots.bad{color:var(--stop)}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.keys button{min-height:64px;font-size:1.8rem;font-weight:800}
+.keys button{min-height:64px;font-size:1.8rem;font-weight:900}
 #pinOk{width:100%;background:var(--go);color:var(--on);border-color:var(--go);font-size:2rem}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
+</head>
+<body>
 <svg hidden xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="man" viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></symbol>
 <symbol id="bus" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h12q2 0 3 2l3 5v7h-2a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0H2zm3 2v4h4V8zm6 0v4h4V8zm6 0v4h3l-2-4z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
@@ -81,10 +89,8 @@ button.hot .plus{color:var(--on)}
     <button id="tabD" aria-pressed="false" aria-label="أنا السواق"><svg aria-hidden="true"><use href="#wheel"/></svg></button>
   </div>
   <section class="card" aria-live="polite">
-    <div id="carWrap">
-      <div id="loadCar" role="img"></div>
-      <div class="seats" id="seats" role="img"></div>
-    </div>
+    <div id="loadCar" role="img"></div>
+    <div class="seats" id="seats" role="img"></div>
     <div class="big" id="count"></div>
     <div class="big" id="eta"></div>
     <div class="cars" id="queue" role="img"></div>
@@ -96,15 +102,15 @@ button.hot .plus{color:var(--on)}
     <button id="comeBtn" aria-pressed="false" aria-label="أنا جاي"></button>
   </section>
   <section id="driver" hidden>
-    <div class="row">
-      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">ركب</span></button>
-      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">نزل</span></button>
-      <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus flip"><svg aria-hidden="true"><use href="#out"/></svg></span><span class="lbl">طلعت</span></button>
-      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg><span class="lbl">وصلت</span></button>
+    <button id="goBtn" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus flip"><svg aria-hidden="true"><use href="#out"/></svg></span><span class="lbl">العربية طلعت</span></button>
+    <div class="row3">
+      <button id="addBtn" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">ركب</span></button>
+      <button id="subBtn" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">نزل</span></button>
+      <button id="arrBtn" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg><span class="lbl">وصلت</span></button>
     </div>
     <button id="lockBtn" aria-label="قفل السواق">🔒</button>
   </section>
-  <p class="note">v9</p>
+  <p class="note">v10</p>
 </main>
 <div id="pinPad" hidden role="dialog" aria-label="الرقم السري">
   <div class="pinBox">
@@ -119,7 +125,7 @@ button.hot .plus{color:var(--on)}
   </div>
 </div>
 <script>
-var URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
+var DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
 var KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
 var SEATS=14, COME_MS=10*60000;
 function $(id){return document.getElementById(id)}
@@ -163,7 +169,7 @@ window.addEventListener('error',function(ev){try{showErr('🐛','err',String(ev.
 window.addEventListener('unhandledrejection',function(ev){try{showErr('🐛','err',String((ev.reason&&ev.reason.message)||ev.reason||'').slice(0,60))}catch(_){}});
 
 function api(path,body){
-  var req=fetch(URL_DB+'/rest/v1/'+path,{
+  var req=fetch(DB+'/rest/v1/'+path,{
     method:body?'POST':'GET', cache:'no-store',
     headers:{apikey:KEY,'Content-Type':'application/json'},
     body:body?JSON.stringify(body):undefined
@@ -175,10 +181,14 @@ function api(path,body){
   return Promise.race([req,timeout]);
 }
 function perRider(){
-  var t=(s.times||[]).slice(-5);
-  if(t.length<3)return 2;
-  var v=(t[t.length-1]-t[0])/(t.length-1)/60000;
-  return Math.min(10,Math.max(.5,v));
+  var t=s.times||[], gaps=[];
+  for(var i=1;i<t.length;i++){
+    var g=(t[i]-t[i-1])/60000;
+    if(g>0&&g<=15)gaps.push(g);
+  }
+  if(!gaps.length)return 2;
+  var sum=0; for(var j=0;j<gaps.length;j++)sum+=gaps[j];
+  return Math.min(5,Math.max(.5,sum/gaps.length));
 }
 function draw(){
   var known=!!s.at, has=s.cars>0, r=has?s.riders:0;
@@ -214,12 +224,11 @@ function draw(){
     $('comeBtn').innerHTML=active?'<span>✓</span>'+icon('clock')+'<span>'+fmtLeft()+'</span>':icon('man')+'<span class="plus">'+icon('out')+'</span>'+icon('bus');
     $('comeBtn').disabled=busyCome;
   }
-  $('add').disabled=busy||!has||r>=SEATS;
-  $('sub').disabled=busy||!has||r<=0;
-  $('go').disabled=busy||!has;
-  $('arr').disabled=busy||s.cars>=7;
-  $('arr').classList.toggle('hot',known&&s.cars===0&&!busy);
-  $('go').classList.toggle('hot',has&&r>=SEATS&&!busy);
+  $('addBtn').disabled=busy||!has||r>=SEATS;
+  $('subBtn').disabled=busy||!has||r<=0;
+  $('goBtn').disabled=busy||!has;
+  $('arrBtn').disabled=busy||s.cars>=7;
+  $('arrBtn').classList.toggle('hot',known&&s.cars===0&&!busy);
 }
 function loadComing(){
   var my=comeSeq;
@@ -276,10 +285,10 @@ function hidePin(){$('pinPad').hidden=true;pinBuf='';pinDots()}
 $('tabR').onclick=function(){tab(false)};
 $('tabD').onclick=function(){if(!pin){showPin();return}tab(true)};
 $('lockBtn').onclick=function(){pin='';store('mawqaf_pin',null);tab(false)};
-$('add').onclick=function(){act('add')};
-$('sub').onclick=function(){act('sub')};
-$('go').onclick=function(){act('go')};
-$('arr').onclick=function(){act('arr')};
+$('addBtn').onclick=function(){act('add')};
+$('subBtn').onclick=function(){act('sub')};
+$('goBtn').onclick=function(){act('go')};
+$('arrBtn').onclick=function(){act('arr')};
 $('eta').onclick=function(){if(s.cars>0&&s.riders>=SEATS){if(pin)act('go');else showPin()}};
 $('comeBtn').onclick=function(){
   if(busyCome)return;
