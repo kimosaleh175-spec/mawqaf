@@ -5,14 +5,13 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>موقف البلد</title>
 <style>
-/* layout: one phone-width column, rider/driver tabs, seat map as the hero */
 :root{--bg:#eef2f1;--card:#ffffff;--fg:#14252b;--muted:#566a70;--accent:#0b6e75;--on:#ffffff;--seat:#f2b01e;--line:#cbd8d7;--go:#1c8a47;--stop:#c23b2c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
-main{max-width:26rem;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+main{max-width:26rem;margin:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:1.5rem}p{margin:0}
-.note{color:var(--muted);font-size:.85rem}
+.note{color:var(--muted);font-size:.85rem;text-align:center}
+header{display:flex;justify-content:space-between;align-items:center}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;min-height:76px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr}
 button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on)}
@@ -22,41 +21,38 @@ svg{width:44px;height:44px;fill:currentColor;flex:none}
 .plus{color:var(--go)}.minus{color:var(--stop)}
 .sign{font-size:2.6rem;font-weight:800;line-height:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center}
-.seats{box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px}
-.seat{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--line)}
-.seat svg{width:80%;height:80%}
-.seat.full{background:var(--seat);color:#14252b}
 #carWrap{width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
 #loadCar{position:relative;display:flex;justify-content:center;color:var(--accent)}
 #loadCar svg{width:6.5rem;height:6.5rem}
 #loadCar.full{color:var(--go)}
 #loadCar.none{color:var(--muted)}
 #loadCar .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;font-weight:900;color:var(--stop)}
-button.hot{background:var(--go);border-color:var(--go);color:var(--on)}
-button.hot .plus{color:var(--on)}
-#driver button{flex-direction:column;gap:2px}
-button .lbl{font-size:1.05rem;font-weight:800;line-height:1.2}
-.flip svg{transform:scaleX(-1)}
-#errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none;text-align:center}
-#errBox.show{display:block}
-#errBox.ok{color:var(--go)}
-#errBox.err{color:var(--stop)}
-#errBox.wait{color:var(--accent)}
-#errBox small{display:block;font-size:.85rem;font-weight:400;direction:ltr;word-break:break-all}
-#lockBtn{width:100%;min-height:56px;font-size:1.6rem}
-.big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
+.seats{box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px}
+.seat{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--line)}
+.seat svg{width:80%;height:80%}
+.seat.full{background:var(--seat);color:#14252b}
+.big{font-size:3rem;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:10px}
 .cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
 .upd{color:var(--muted);display:flex;align-items:center;gap:6px}
 .upd svg{width:20px;height:20px}
-header{display:flex;justify-content:space-between;align-items:center}
-.note{color:var(--muted);font-size:.8rem;margin:0}
-#say{min-height:56px;width:100%}
 .old{color:var(--stop);font-weight:800}
 #coming{min-height:52px}
 #coming .enough{color:var(--go)}
 #comeBtn{width:100%;min-height:96px;font-size:1.6rem;font-weight:800}
 #comeBtn[aria-pressed="true"]{border-color:var(--go);background:var(--go);color:var(--on)}
 #comeBtn[aria-pressed="true"] .plus{color:var(--on)}
+#driver button{flex-direction:column;gap:2px}
+button .lbl{font-size:1.05rem;font-weight:800;line-height:1.2}
+.flip svg{transform:scaleX(-1)}
+button.hot{background:var(--go);border-color:var(--go);color:var(--on)}
+button.hot .plus{color:var(--on)}
+#lockBtn{width:100%;min-height:56px;font-size:1.6rem}
+#errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none;text-align:center}
+#errBox.show{display:block}
+#errBox.ok{color:var(--go)}
+#errBox.err{color:var(--stop)}
+#errBox.wait{color:var(--accent)}
+#errBox small{display:block;font-size:.85rem;font-weight:400;direction:ltr;word-break:break-all}
 #pinPad{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px;box-sizing:border-box}
 #pinPad[hidden]{display:none}
 .pinBox{background:var(--card);color:var(--fg);border-radius:20px;padding:20px;width:100%;max-width:22rem;display:flex;flex-direction:column;gap:14px;align-items:center;box-sizing:border-box}
@@ -74,7 +70,6 @@ header{display:flex;justify-content:space-between;align-items:center}
 <symbol id="clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path d="M10.500 6h3v5.400l4 2.300-1.500 2.600-5.500-3.200z"/></symbol>
 <symbol id="out" viewBox="0 0 24 24"><path d="M10 4v5H1v6h9v5l13-8z"/></symbol>
 <symbol id="in" viewBox="0 0 24 24"><path d="M9 1h6v11h5l-8 11-8-11h5z"/></symbol>
-<symbol id="speaker" viewBox="0 0 24 24"><path d="M2 8h5l7-6v20l-7-6H2zm15-1q5 5 0 10l-2-2q3-3 0-6z"/></symbol>
 </svg>
 <main dir="rtl" lang="ar">
   <header>
@@ -109,7 +104,7 @@ header{display:flex;justify-content:space-between;align-items:center}
     </div>
     <button id="lockBtn" aria-label="قفل السواق">🔒</button>
   </section>
-  <p class="note" style="text-align:center">v8</p>
+  <p class="note">v9</p>
 </main>
 <div id="pinPad" hidden role="dialog" aria-label="الرقم السري">
   <div class="pinBox">
@@ -124,81 +119,99 @@ header{display:flex;justify-content:space-between;align-items:center}
   </div>
 </div>
 <script>
-// حط هنا بيانات مشروعك من Supabase
-const URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
-const KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
-
-const SEATS=14;
-let s={cars:0,riders:0,times:[],at:null},pin='',busy=false;
-let coming=0,comingKnown=false,busyCome=false,comeAt=0,memDevice='',comeSeq=0,pinBuf='',pinBusy=false;
-const COME_MS=10*60000;
-function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
+var KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
+var SEATS=14, COME_MS=10*60000;
+function $(id){return document.getElementById(id)}
+function num(n){return n.toLocaleString('ar-EG')}
+function icon(n){return '<svg aria-hidden="true"><use href="#'+n+'"/></svg>'}
+function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function readStore(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+var s={cars:0,riders:0,times:[],at:null};
+var pin=readStore('mawqaf_pin')||'';
+var busy=false, busyCome=false;
+var coming=0, comingKnown=false, comeSeq=0;
+var comeAt=Number(readStore('mawqaf_come_at'))||0;
+var memDevice='';
+var pinBuf='', pinBusy=false;
+var errTo=0, errKind='';
+
 function device(){
-  let d=readStore('mawqaf_device')||memDevice;
-  if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);memDevice=d;store('mawqaf_device',d)}
+  var d=readStore('mawqaf_device')||memDevice;
+  if(!d){
+    d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+    memDevice=d; store('mawqaf_device',d);
+  }
   return d;
 }
-comeAt=Number(readStore('mawqaf_come_at'))||0;
-pin=readStore('mawqaf_pin')||'';
-let errTo=0,errKind='';
+function comeActive(){return comeAt>0 && Date.now()-comeAt<COME_MS}
+function fmtLeft(){
+  var sec=Math.ceil(Math.max(0,COME_MS-(Date.now()-comeAt))/1000);
+  var m=Math.floor(sec/60), r=sec%60;
+  return num(m)+':'+(r<10?'٠':'')+num(r);
+}
 function showErr(t,kind,small){
-  const e=$('errBox');errKind=kind||'err';
-  e.innerHTML=t+(small?`<small>${small}</small>`:'');
+  var e=$('errBox'); errKind=kind||'err';
+  e.innerHTML=t+(small?'<small>'+small+'</small>':'');
   e.className='show '+errKind;
   clearTimeout(errTo);
-  if(errKind==='ok')errTo=setTimeout(()=>{e.className='';errKind=''},2500);
+  if(errKind==='ok')errTo=setTimeout(function(){e.className='';errKind=''},2500);
 }
-function clearErr(){const e=$('errBox');e.className='';e.textContent='';errKind=''}
-window.addEventListener('error',ev=>{try{showErr('🐛','err',String(ev.message||'').slice(0,60))}catch(_){}});
-window.addEventListener('unhandledrejection',ev=>{try{showErr('🐛','err',String(ev.reason&&ev.reason.message||ev.reason||'').slice(0,60))}catch(_){}});
-function comeActive(){return comeAt>0&&Date.now()-comeAt<COME_MS}
-function fmtLeft(){const s=Math.ceil(Math.max(0,COME_MS-(Date.now()-comeAt))/1000);return num(Math.floor(s/60))+':'+String(num(s%60)).padStart(2,'٠')}
-const $=id=>document.getElementById(id);
-const num=n=>n.toLocaleString('ar-EG');
-const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
-async function api(path,body){
-  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
-  try{
-    const r=await fetch(URL_DB+'/rest/v1/'+path,{method:body?'POST':'GET',cache:'no-store',signal:ctl.signal,
-      headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
-    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.code||r.status)}
+function clearErr(){var e=$('errBox');e.className='';e.textContent='';errKind=''}
+window.addEventListener('error',function(ev){try{showErr('🐛','err',String(ev.message||'').slice(0,60))}catch(_){}});
+window.addEventListener('unhandledrejection',function(ev){try{showErr('🐛','err',String((ev.reason&&ev.reason.message)||ev.reason||'').slice(0,60))}catch(_){}});
+
+function api(path,body){
+  var req=fetch(URL_DB+'/rest/v1/'+path,{
+    method:body?'POST':'GET', cache:'no-store',
+    headers:{apikey:KEY,'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined
+  }).then(function(r){
+    if(!r.ok)return r.json().catch(function(){return{}}).then(function(e){throw new Error(e.code||r.status)});
     return r.json();
-  }finally{clearTimeout(to)}
+  });
+  var timeout=new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'))},12000)});
+  return Promise.race([req,timeout]);
 }
 function perRider(){
-  const t=s.times.slice(-5);
+  var t=(s.times||[]).slice(-5);
   if(t.length<3)return 2;
-  return Math.min(10,Math.max(.5,(t[t.length-1]-t[0])/(t.length-1)/60000));
+  var v=(t[t.length-1]-t[0])/(t.length-1)/60000;
+  return Math.min(10,Math.max(.5,v));
 }
 function draw(){
-  const known=!!s.at,has=s.cars>0,r=has?s.riders:0;
-  $('loadCar').className=!known?'none':!has?'none':r>=SEATS?'full':'';
-  $('loadCar').innerHTML=icon('bus')+(known&&!has?'<span class="x">✕</span>':'');
-  $('loadCar').setAttribute('aria-label',!known?'جار التحميل':has?'عربية بتحمل':'مفيش عربية');
-  $('seats').style.display=known&&!has?'none':'';
-  $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${icon('man')}</div>`).join('');
-  $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
-  $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
-  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus flip">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
-  $('eta').style.cursor=has&&r>=SEATS?'pointer':'';
-  $('eta').setAttribute('aria-label',has&&r>=SEATS?'العربية مليانة، دوس تطلع':'');
-  $('queue').innerHTML=icon('bus').repeat(Math.max(0,s.cars-1));
+  var known=!!s.at, has=s.cars>0, r=has?s.riders:0;
+  var lc=$('loadCar');
+  lc.className=!has?'none':(r>=SEATS?'full':'');
+  lc.innerHTML=icon('bus')+((known&&!has)?'<span class="x">✕</span>':'');
+  lc.setAttribute('aria-label',!known?'جار التحميل':(has?'عربية بتحمل':'مفيش عربية'));
+  $('seats').style.display=(known&&!has)?'none':'';
+  var html='';
+  for(var i=0;i<SEATS;i++)html+='<div class="seat'+(i<r?' full':'')+'">'+icon('man')+'</div>';
+  $('seats').innerHTML=html;
+  $('seats').setAttribute('aria-label',r+' من '+SEATS);
+  $('count').innerHTML=!known?'…':(has?icon('man')+'<bdi>'+num(r)+'</bdi> / <bdi>'+num(SEATS)+'</bdi>':'<span class="minus">✕</span>'+icon('bus'));
+  $('eta').innerHTML=!has?'':(r>=SEATS?'<span class="plus flip">'+icon('out')+'</span>':icon('clock')+'<span>'+num(Math.max(1,Math.round((SEATS-r)*perRider())))+' د</span>');
+  $('eta').style.cursor=(has&&r>=SEATS)?'pointer':'';
+  $('eta').setAttribute('aria-label',(has&&r>=SEATS)?'العربية مليانة، دوس تطلع':'');
+  var q=''; for(var j=0;j<Math.max(0,s.cars-1);j++)q+=icon('bus');
+  $('queue').innerHTML=q;
   if(known){
-    const d=new Date(s.at);
+    var d=new Date(s.at);
     $('upd').textContent=d.toLocaleString('ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'});
     $('upd').parentElement.classList.toggle('old',Date.now()-d>30*60000);
   }
   if(comeAt>0&&!comeActive()){comeAt=0;store('mawqaf_come_at',null)}
-  const active=comeActive();
+  var active=comeActive();
   $('rider').hidden=!comingKnown||!$('driver').hidden;
   $('coming').style.display=comingKnown?'':'none';
   if(comingKnown){
-    const enough=has&&coming>0&&coming>=(SEATS-r);
-    $('coming').innerHTML=`${icon('man')}<span class="${enough?'enough':''}"><bdi>${num(coming)}</bdi></span>`;
-    $('coming').setAttribute('aria-label',`${coming} جايين`);
+    var enough=has&&coming>0&&coming>=(SEATS-r);
+    $('coming').innerHTML=icon('man')+'<span class="'+(enough?'enough':'')+'"><bdi>'+num(coming)+'</bdi></span>';
+    $('coming').setAttribute('aria-label',coming+' جايين');
     $('comeBtn').setAttribute('aria-pressed',active);
-    $('comeBtn').innerHTML=active?`<span>✓</span>${icon('clock')}<span>${fmtLeft()}</span>`:`${icon('man')}<span class="plus">${icon('out')}</span>${icon('bus')}`;
+    $('comeBtn').innerHTML=active?'<span>✓</span>'+icon('clock')+'<span>'+fmtLeft()+'</span>':icon('man')+'<span class="plus">'+icon('out')+'</span>'+icon('bus');
     $('comeBtn').disabled=busyCome;
   }
   $('add').disabled=busy||!has||r>=SEATS;
@@ -208,74 +221,113 @@ function draw(){
   $('arr').classList.toggle('hot',known&&s.cars===0&&!busy);
   $('go').classList.toggle('hot',has&&r>=SEATS&&!busy);
 }
-async function loadComing(){
-  const my=comeSeq;
-  try{
-    const rows=await api('rpc/coming_state',{p_device:device()});
+function loadComing(){
+  var my=comeSeq;
+  return api('rpc/coming_state',{p_device:device()}).then(function(rows){
     if(my!==comeSeq)return;
-    coming=Number(rows[0].n)||0;comingKnown=true;
+    coming=Number(rows[0].n)||0; comingKnown=true;
     if(rows[0].mine===false&&comeAt>0&&Date.now()-comeAt>15000){comeAt=0;store('mawqaf_come_at',null)}
-  }catch(e){
-    try{const n=await api('rpc/coming_count',{});if(my!==comeSeq)return;coming=Number(n)||0;comingKnown=true}
-    catch(e2){if(my===comeSeq)comingKnown=false}
-  }
+  }).catch(function(){
+    return api('rpc/coming_count',{}).then(function(n){
+      if(my!==comeSeq)return;
+      coming=Number(n)||0; comingKnown=true;
+    }).catch(function(){if(my===comeSeq)comingKnown=false});
+  });
 }
-async function load(){
-  if(busy)return;
-  try{const rows=await api('station?id=eq.1&select=*');if(!busy)s=rows[0];$('net').textContent='';if(errKind==='err'&&$('errBox').textContent.startsWith('⚠️'))clearErr()}
-  catch(e){$('net').textContent='⚠️ 📶'}
-  await loadComing();
-  draw();
-}
-$('comeBtn').onclick=async()=>{
-  if(busyCome)return;
-  busyCome=true;comeSeq++;draw();
-  try{
-    if(comeActive()){coming=Number(await api('rpc/cancel_come',{p_device:device()}))||0;comeAt=0;store('mawqaf_come_at',null)}
-    else{coming=Number(await api('rpc/come',{p_device:device()}))||0;comeAt=Date.now();store('mawqaf_come_at',String(comeAt))}
-    comingKnown=true;$('net').textContent='';
-  }catch(e){$('net').textContent='⚠️ 📶'}
-  busyCome=false;draw();
-};
-async function act(a){
-  if(busy)return;
-  busy=true;draw();showErr('⏳','wait');
-  try{
-    s=await api('rpc/act',{p_pin:pin,p_action:a});
+function load(){
+  if(busy)return Promise.resolve();
+  return api('station?id=eq.1&select=*').then(function(rows){
+    if(!busy)s=rows[0];
     $('net').textContent='';
-    if(a==='go'){coming=0;await loadComing()}
+    if(errKind==='err'&&$('errBox').textContent.indexOf('⚠️')===0)clearErr();
+  }).catch(function(){
+    $('net').textContent='⚠️ 📶';
+  }).then(loadComing).then(draw);
+}
+function act(a){
+  if(busy)return Promise.resolve();
+  busy=true; draw(); showErr('⏳','wait');
+  return api('rpc/act',{p_pin:pin,p_action:a}).then(function(row){
+    s=row; $('net').textContent='';
+    if(a==='go'){coming=0; return loadComing()}
+  }).then(function(){
     showErr('✓','ok');
-  }catch(e){
+  }).catch(function(e){
     if(e.message==='28000'){pin='';store('mawqaf_pin',null);$('net').textContent='⛔ 🔑';showErr('⛔ 🔑','err');showPin()}
     else{$('net').textContent='⚠️ 📶';showErr('⚠️ 📶','err',String(e.message||'').slice(0,60))}
-  }finally{busy=false;draw()}
+  }).then(function(){
+    busy=false; draw();
+  });
 }
-for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
-$('eta').onclick=()=>{if(s.cars>0&&s.riders>=SEATS){if(pin)act('go');else showPin()}};
-function tab(d){$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d);draw()}
-$('tabR').onclick=()=>tab(false);
-function pinDots(){$('pinDots').textContent=pinBuf?'●'.repeat(pinBuf.length):'○';$('pinDots').classList.remove('bad');$('pinOk').disabled=pinBusy||pinBuf.length<4}
+function tab(d){
+  $('driver').hidden=!d;
+  $('tabD').setAttribute('aria-pressed',d);
+  $('tabR').setAttribute('aria-pressed',!d);
+  draw();
+}
+function pinDots(){
+  $('pinDots').textContent=pinBuf?'●'.repeat(pinBuf.length):'○';
+  $('pinDots').classList.remove('bad');
+  $('pinOk').disabled=pinBusy||pinBuf.length<4;
+}
 function showPin(){pinBuf='';pinDots();$('pinPad').hidden=false}
 function hidePin(){$('pinPad').hidden=true;pinBuf='';pinDots()}
-for(const d of '1234567890')$('k'+d).onclick=()=>{if(!pinBusy&&pinBuf.length<8){pinBuf+=d;pinDots()}};
-$('pinBack').onclick=()=>{if(!pinBusy){pinBuf=pinBuf.slice(0,-1);pinDots()}};
-$('pinCancel').onclick=()=>{if(!pinBusy)hidePin()};
-$('pinOk').onclick=async()=>{
-  if(pinBusy||pinBuf.length<4)return;
-  pinBusy=true;pinDots();
-  try{await api('rpc/act',{p_pin:pinBuf,p_action:'check'});pin=pinBuf;store('mawqaf_pin',pin);$('net').textContent='';pinBusy=false;hidePin();tab(true)}
-  catch(e){
-    pinBusy=false;
-    if(e.message==='28000'){$('pinDots').classList.add('bad');$('pinDots').textContent='✕ ✕ ✕';setTimeout(()=>{pinBuf='';pinDots()},700)}
-    else{$('net').textContent='⚠️ 📶';pinDots()}
-  }
+
+$('tabR').onclick=function(){tab(false)};
+$('tabD').onclick=function(){if(!pin){showPin();return}tab(true)};
+$('lockBtn').onclick=function(){pin='';store('mawqaf_pin',null);tab(false)};
+$('add').onclick=function(){act('add')};
+$('sub').onclick=function(){act('sub')};
+$('go').onclick=function(){act('go')};
+$('arr').onclick=function(){act('arr')};
+$('eta').onclick=function(){if(s.cars>0&&s.riders>=SEATS){if(pin)act('go');else showPin()}};
+$('comeBtn').onclick=function(){
+  if(busyCome)return;
+  busyCome=true; comeSeq++; draw();
+  var req=comeActive()
+    ? api('rpc/cancel_come',{p_device:device()}).then(function(n){coming=Number(n)||0;comeAt=0;store('mawqaf_come_at',null)})
+    : api('rpc/come',{p_device:device()}).then(function(n){coming=Number(n)||0;comeAt=Date.now();store('mawqaf_come_at',String(comeAt))});
+  req.then(function(){
+    comingKnown=true; $('net').textContent='';
+  }).catch(function(){
+    $('net').textContent='⚠️ 📶'; showErr('⚠️ 📶','err');
+  }).then(function(){
+    busyCome=false; draw();
+  });
 };
-$('tabD').onclick=()=>{if(!pin){showPin();return}tab(true)};
-$('lockBtn').onclick=()=>{pin='';store('mawqaf_pin',null);tab(false)};
-draw();load();setInterval(load,10000);
-setInterval(()=>{
-  if(comeActive()){$('comeBtn').innerHTML=`<span>✓</span>${icon('clock')}<span>${fmtLeft()}</span>`}
-  else if(comeAt>0){draw();loadComing().then(draw)}
+'1234567890'.split('').forEach(function(d){
+  $('k'+d).onclick=function(){if(!pinBusy&&pinBuf.length<8){pinBuf+=d;pinDots()}};
+});
+$('pinBack').onclick=function(){if(!pinBusy){pinBuf=pinBuf.slice(0,-1);pinDots()}};
+$('pinCancel').onclick=function(){if(!pinBusy)hidePin()};
+$('pinOk').onclick=function(){
+  if(pinBusy||pinBuf.length<4)return;
+  pinBusy=true; pinDots();
+  api('rpc/act',{p_pin:pinBuf,p_action:'check'}).then(function(){
+    pin=pinBuf; store('mawqaf_pin',pin); $('net').textContent='';
+    pinBusy=false; hidePin(); tab(true);
+  }).catch(function(e){
+    pinBusy=false;
+    if(e.message==='28000'){
+      $('pinDots').classList.add('bad');
+      $('pinDots').textContent='✕ ✕ ✕';
+      setTimeout(function(){pinBuf='';pinDots()},700);
+    }else{
+      $('net').textContent='⚠️ 📶'; pinDots();
+    }
+  });
+};
+
+draw();
+load();
+setInterval(load,10000);
+setInterval(function(){
+  if(comeActive()){
+    $('comeBtn').innerHTML='<span>✓</span>'+icon('clock')+'<span>'+fmtLeft()+'</span>';
+  }else if(comeAt>0){
+    draw(); loadComing().then(draw);
+  }
 },1000);
 </script>
+</body>
 </html>
