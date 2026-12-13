@@ -2,75 +2,41 @@
 <html lang="ar" dir="rtl">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta charset="utf-8">
-<meta http-equiv="Cache-Control" content="no-cache">
 <title>موقف البلد</title>
 <style>
+/* layout: one phone-width column, rider/driver tabs, seat map as the hero */
 :root{--bg:#eef2f1;--card:#ffffff;--fg:#14252b;--muted:#566a70;--accent:#0b6e75;--on:#ffffff;--seat:#f2b01e;--line:#cbd8d7;--go:#1c8a47;--stop:#c23b2c}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}}
-*{box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--card:#17272d;--fg:#e8f0ef;--muted:#9db1b5;--accent:#4cc3c9;--on:#062326;--line:#3a5860;--go:#55d084;--stop:#ff7b6b;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
-main{max-width:26rem;margin:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+main{max-width:26rem;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:1.5rem}p{margin:0}
-.note{color:var(--muted);font-size:.85rem;text-align:center}
-header{display:flex;justify-content:space-between;align-items:center}
+.note{color:var(--muted);font-size:.85rem}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 button{font:inherit;min-height:76px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr}
 button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on)}
 button:disabled{opacity:.3;cursor:default}
 button:focus-visible{outline:3px solid var(--seat);outline-offset:2px}
 svg{width:44px;height:44px;fill:currentColor;flex:none}
 .plus{color:var(--go)}.minus{color:var(--stop)}
-.sign{font-size:2.6rem;font-weight:900;line-height:1}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center;overflow:hidden}
-#loadCar{position:relative;display:flex;justify-content:center;color:var(--accent);transition:transform .7s ease,opacity .7s ease}
-#loadCar svg{width:7rem;height:7rem}
-#loadCar.full{color:var(--go)}
-#loadCar.none{color:var(--muted)}
-#loadCar .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;font-weight:900;color:var(--stop)}
-#loadCar.leaving{transform:translateX(-140%);opacity:0}
-#loadCar.entering{animation:enter .7s ease}
-@keyframes enter{from{transform:translateX(140%);opacity:0}to{transform:none;opacity:1}}
-.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px;transition:opacity .7s ease}
-.seats.fade{opacity:.2}
+.sign{font-size:2.6rem;font-weight:800;line-height:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.seats{box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:ltr;border:3px solid var(--line);border-radius:28px 28px 14px 14px;padding:14px}
 .seat{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--line)}
 .seat svg{width:80%;height:80%}
 .seat.full{background:var(--seat);color:#14252b}
-.big{font-size:3rem;font-weight:900;line-height:1.1;display:flex;align-items:center;gap:10px}
+.big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
 .cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
 .upd{color:var(--muted);display:flex;align-items:center;gap:6px}
 .upd svg{width:20px;height:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+.note{color:var(--muted);font-size:.8rem;margin:0}
+#say{min-height:56px;width:100%}
 .old{color:var(--stop);font-weight:800}
-#waiting{min-height:52px}
-#waiting .enough{color:var(--go)}
-#come{width:100%;min-height:96px;font-size:1.7rem;font-weight:900;border-color:var(--go);border-width:4px}
+#come{width:100%;font-size:2.4rem;border-color:var(--go)}
 #come[aria-pressed="true"]{background:var(--go);border-color:var(--go);color:var(--on)}
-#driver{display:flex;flex-direction:column;gap:12px}
-#driver button{flex-direction:column;gap:2px}
-button .lbl{font-size:1.1rem;font-weight:900;line-height:1.2}
-#go{width:100%;min-height:120px;background:var(--go);border-color:var(--go);color:var(--on);font-size:2rem;font-weight:900}
-#go svg{width:56px;height:56px}
-#go .plus{color:var(--on)}
-.flip svg{transform:scaleX(-1)}
-#arr.hot{background:var(--go);border-color:var(--go);color:var(--on)}
-#arr.hot .plus{color:var(--on)}
-#lockBtn{width:100%;min-height:56px;font-size:1.6rem}
-#errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none;text-align:center}
-#errBox.show{display:block}
-#errBox.ok{color:var(--go)}
-#errBox.err{color:var(--stop)}
-#errBox.wait{color:var(--accent)}
-#errBox small{display:block;font-size:.85rem;font-weight:400;direction:ltr;word-break:break-all}
-#pinPad{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
-#pinPad[hidden]{display:none}
-.pinBox{background:var(--card);color:var(--fg);border-radius:20px;padding:20px;width:100%;max-width:22rem;display:flex;flex-direction:column;gap:14px;align-items:center}
-#pinDots{font-size:2.2rem;letter-spacing:.35em;min-height:3rem;color:var(--accent);direction:ltr}
-#pinDots.bad{color:var(--stop)}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.keys button{min-height:64px;font-size:1.8rem;font-weight:900}
-#pinOk{width:100%;background:var(--go);color:var(--on);border-color:var(--go);font-size:2rem}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
 <svg hidden xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="man" viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></symbol>
 <symbol id="bus" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h12q2 0 3 2l3 5v7h-2a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0H2zm3 2v4h4V8zm6 0v4h4V8zm6 0v4h3l-2-4z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
@@ -78,6 +44,7 @@ button .lbl{font-size:1.1rem;font-weight:900;line-height:1.2}
 <symbol id="clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/><path d="M10.500 6h3v5.400l4 2.300-1.500 2.600-5.500-3.200z"/></symbol>
 <symbol id="out" viewBox="0 0 24 24"><path d="M10 4v5H1v6h9v5l13-8z"/></symbol>
 <symbol id="in" viewBox="0 0 24 24"><path d="M9 1h6v11h5l-8 11-8-11h5z"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M2 8h5l7-6v20l-7-6H2zm15-1q5 5 0 10l-2-2q3-3 0-6z"/></symbol>
 </svg>
 <main dir="rtl" lang="ar">
   <header>
@@ -89,258 +56,100 @@ button .lbl{font-size:1.1rem;font-weight:900;line-height:1.2}
     <button id="tabD" aria-pressed="false" aria-label="أنا السواق"><svg aria-hidden="true"><use href="#wheel"/></svg></button>
   </div>
   <section class="card" aria-live="polite">
-    <div id="loadCar" role="img"></div>
     <div class="seats" id="seats" role="img"></div>
     <div class="big" id="count"></div>
     <div class="big" id="eta"></div>
     <div class="cars" id="queue" role="img"></div>
     <div class="big" id="waiting" role="img"></div>
     <div class="upd"><svg aria-hidden="true"><use href="#clock"/></svg><span id="upd"></span></div>
-    <div id="errBox" role="alert"></div>
   </section>
-  <button id="come" aria-pressed="false" aria-label="أنا جاي"></button>
+  <button id="come" aria-pressed="false" aria-label="أنا جاي"><span aria-hidden="true">🙋</span><span>أنا جاي</span></button>
   <section id="driver" hidden>
-    <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus flip"><svg aria-hidden="true"><use href="#out"/></svg></span><span class="lbl">العربية طلعت</span></button>
-    <div class="row3">
-      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">ركب</span></button>
-      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">نزل</span></button>
-      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg><span class="lbl">وصلت</span></button>
+    <div class="row">
+      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg></button>
+      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg></button>
+      <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus"><svg aria-hidden="true"><use href="#out"/></svg></span></button>
+      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg></button>
     </div>
-    <button id="lockBtn" aria-label="قفل السواق">🔒</button>
   </section>
-  <p class="note">v11</p>
 </main>
-<div id="pinPad" hidden role="dialog" aria-label="الرقم السري">
-  <div class="pinBox">
-    <div id="pinDots" aria-live="polite">○</div>
-    <div class="keys">
-      <button id="k1">١</button><button id="k2">٢</button><button id="k3">٣</button>
-      <button id="k4">٤</button><button id="k5">٥</button><button id="k6">٦</button>
-      <button id="k7">٧</button><button id="k8">٨</button><button id="k9">٩</button>
-      <button id="pinCancel" aria-label="إلغاء">✕</button><button id="k0">٠</button><button id="pinBack" aria-label="مسح">⌫</button>
-    </div>
-    <button id="pinOk" aria-label="تأكيد" disabled>✓</button>
-  </div>
-</div>
 <script>
-var URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
-var KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
-var SEATS=14, COME_MS=10*60000;
-function $(id){return document.getElementById(id)}
-function num(n){return n.toLocaleString('ar-EG')}
-function icon(n){return '<svg aria-hidden="true"><use href="#'+n+'"/></svg>'}
-function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
-function readStore(k){try{return localStorage.getItem(k)}catch(e){return null}}
+// حط هنا بيانات مشروعك من Supabase
+const URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
+const KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
 
-var s={cars:0,riders:0,times:[],at:null};
-var pin=readStore('mawqaf_pin')||'';
-var busy=false, busyCome=false, animating=false;
-var waiting=0, waitingKnown=false;
-var device=readStore('device')||'';
-var since=Number(readStore('since'))||0;
-var pinBuf='', pinBusy=false;
-var errTo=0, errKind='';
-if(!device){
-  device=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
-  store('device',device);
-}
-function isComing(){return since>0 && Date.now()-since<COME_MS}
-function fmtLeft(){
-  var sec=Math.ceil(Math.max(0,COME_MS-(Date.now()-since))/1000);
-  var m=Math.floor(sec/60), r=sec%60;
-  return num(m)+':'+(r<10?'٠':'')+num(r);
-}
-function showErr(t,kind,small){
-  var e=$('errBox'); errKind=kind||'err';
-  e.innerHTML=t+(small?'<small>'+small+'</small>':'');
-  e.className='show '+errKind;
-  clearTimeout(errTo);
-  if(errKind==='ok')errTo=setTimeout(function(){e.className='';errKind=''},2500);
-}
-function clearErr(){var e=$('errBox');e.className='';e.textContent='';errKind=''}
-window.addEventListener('error',function(ev){try{showErr('🐛','err',String(ev.message||'').slice(0,60))}catch(_){}});
-window.addEventListener('unhandledrejection',function(ev){try{showErr('🐛','err',String((ev.reason&&ev.reason.message)||ev.reason||'').slice(0,60))}catch(_){}});
-
-function api(path,body){
-  var req=fetch(URL_DB+'/rest/v1/'+path,{
-    method:body?'POST':'GET', cache:'no-store',
-    headers:{apikey:KEY,'Content-Type':'application/json'},
-    body:body?JSON.stringify(body):undefined
-  }).then(function(r){
-    if(!r.ok)return r.json().catch(function(){return{}}).then(function(e){throw new Error(e.code||r.status)});
-    return r.json();
-  });
-  var timeout=new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'))},12000)});
-  return Promise.race([req,timeout]);
+const SEATS=14;
+let s={cars:0,riders:0,times:[],at:null},pin='',busy=false;
+const $=id=>document.getElementById(id);
+const num=n=>n.toLocaleString('ar-EG');
+const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+async function api(path,body){
+  const r=await fetch(URL_DB+'/rest/v1/'+path,{method:body?'POST':'GET',cache:'no-store',
+    headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.code||r.status)}
+  return r.json();
 }
 function perRider(){
-  var t=s.times||[], gaps=[];
-  for(var i=1;i<t.length;i++){
-    var g=(t[i]-t[i-1])/60000;
-    if(g>0&&g<=15)gaps.push(g);
-  }
-  if(!gaps.length)return 2;
-  var sum=0; for(var j=0;j<gaps.length;j++)sum+=gaps[j];
-  return Math.min(5,Math.max(.5,sum/gaps.length));
-}
-function drawCar(){
-  var known=!!s.at, has=s.cars>0, r=has?s.riders:0;
-  var lc=$('loadCar');
-  lc.className=!has?'none':(r>=SEATS?'full':'');
-  lc.innerHTML=icon('bus')+((known&&!has)?'<span class="x">✕</span>':'');
-  lc.setAttribute('aria-label',!known?'جار التحميل':(has?'عربية بتحمل':'مفيش عربية'));
-  $('seats').style.display=(known&&!has)?'none':'';
-  var html='';
-  for(var i=0;i<SEATS;i++)html+='<div class="seat'+(i<r?' full':'')+'">'+icon('man')+'</div>';
-  $('seats').innerHTML=html;
-  $('seats').setAttribute('aria-label',r+' من '+SEATS);
-  $('count').innerHTML=!known?'…':(has?icon('man')+'<bdi>'+num(r)+'</bdi> / <bdi>'+num(SEATS)+'</bdi>':'<span class="minus">✕</span>'+icon('bus'));
-  $('eta').innerHTML=!has?'':(r>=SEATS?'<span class="plus flip">'+icon('out')+'</span>':icon('clock')+'<span>'+num(Math.max(1,Math.round((SEATS-r)*perRider())))+' د</span>');
-  $('eta').style.cursor=(has&&r>=SEATS)?'pointer':'';
-  $('eta').setAttribute('aria-label',(has&&r>=SEATS)?'العربية مليانة، دوس تطلع':'');
-  var q=''; for(var j=0;j<Math.max(0,s.cars-1);j++)q+=icon('bus');
-  $('queue').innerHTML=q;
+  const t=s.times.slice(-5);
+  if(t.length<3)return 2;
+  return Math.min(10,Math.max(.5,(t[t.length-1]-t[0])/(t.length-1)/60000));
 }
 function draw(){
-  var known=!!s.at, has=s.cars>0, r=has?s.riders:0;
-  if(!animating)drawCar();
+  const known=!!s.at,has=s.cars>0,r=has?s.riders:0;
+  $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${icon('man')}</div>`).join('');
+  $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
+  $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
+  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
+  $('queue').innerHTML=icon('bus').repeat(Math.max(0,s.cars-1));
   if(known){
-    var d=new Date(s.at);
+    const d=new Date(s.at);
     $('upd').textContent=d.toLocaleString('ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'});
     $('upd').parentElement.classList.toggle('old',Date.now()-d>30*60000);
   }
-  if(since>0&&!isComing()){since=0;store('since',null)}
-  $('waiting').style.display=waitingKnown?'':'none';
-  if(waitingKnown){
-    var enough=has&&waiting>0&&waiting>=(SEATS-r);
-    $('waiting').innerHTML=icon('man')+'<span class="'+(enough?'enough':'')+'"><bdi>'+num(waiting)+'</bdi></span>';
-    $('waiting').setAttribute('aria-label','ناس جاية: '+waiting);
-  }
-  var active=isComing();
-  $('come').setAttribute('aria-pressed',active);
-  $('come').innerHTML=active?'<span>✓</span>'+icon('clock')+'<span>'+fmtLeft()+'</span>':'<span aria-hidden="true">🙋</span><span>أنا جاي</span>';
-  $('come').disabled=busyCome;
   $('add').disabled=busy||!has||r>=SEATS;
   $('sub').disabled=busy||!has||r<=0;
   $('go').disabled=busy||!has;
   $('arr').disabled=busy||s.cars>=7;
-  $('arr').classList.toggle('hot',known&&s.cars===0&&!busy);
 }
-function playDeparture(){
-  if(animating){drawCar();return}
-  animating=true;
-  var lc=$('loadCar');
-  lc.classList.add('leaving');
-  $('seats').classList.add('fade');
-  setTimeout(function(){
-    drawCar();
-    lc.classList.remove('leaving');
-    lc.classList.add('entering');
-    setTimeout(function(){
-      lc.classList.remove('entering');
-      $('seats').classList.remove('fade');
-      animating=false;
-      draw();
-    },700);
-  },750);
-}
-function load(){
-  if(busy)return Promise.resolve();
-  var prev=s;
-  return api('station?id=eq.1&select=*').then(function(rows){
-    if(!busy){
-      s=rows[0];
-      $('net').textContent='';
-      if(errKind==='err'&&$('errBox').textContent.indexOf('⚠️')===0)clearErr();
-      if(prev.at&&s.cars<prev.cars&&s.riders===0)playDeparture();
-    }
-  }).catch(function(){
-    $('net').textContent='⚠️ 📶';
-  }).then(function(){draw()});
-}
-function coming(on){
-  if(busyCome&&on!==null)return Promise.resolve();
-  if(on!==null){busyCome=true;draw()}
-  return api('rpc/coming_now',{p_device:device,p_on:on}).then(function(n){
-    waiting=Number(n)||0; waitingKnown=true;
-    if(on!==null){since=on?Date.now():0;store('since',on?String(since):null);$('net').textContent=''}
-  }).catch(function(){
-    if(on!==null){$('net').textContent='⚠️ 📶';showErr('⚠️ 📶','err')}
-  }).then(function(){
-    busyCome=false; draw();
-  });
-}
-function act(a){
-  if(busy)return Promise.resolve();
-  busy=true; draw(); showErr('⏳','wait');
-  return api('rpc/act',{p_pin:pin,p_action:a}).then(function(row){
-    s=row; $('net').textContent='';
-    showErr('✓','ok');
-    if(a==='go'){waiting=0; playDeparture(); return coming(null)}
-  }).catch(function(e){
-    if(e.message==='28000'){pin='';store('mawqaf_pin',null);$('net').textContent='⛔ 🔑';showErr('⛔ 🔑','err');showPin()}
-    else{$('net').textContent='⚠️ 📶';showErr('⚠️ 📶','err',String(e.message||'').slice(0,60))}
-  }).then(function(){
-    busy=false; draw();
-  });
-}
-function tab(d){
-  $('come').hidden=d;
-  $('driver').hidden=!d;
-  $('tabD').setAttribute('aria-pressed',d);
-  $('tabR').setAttribute('aria-pressed',!d);
+async function load(){
+  if(busy)return;
+  try{const rows=await api('station?id=eq.1&select=*');if(!busy)s=rows[0];$('net').textContent=''}
+  catch(e){$('net').textContent='⚠️ 📶'}
   draw();
 }
-function pinDots(){
-  $('pinDots').textContent=pinBuf?'●'.repeat(pinBuf.length):'○';
-  $('pinDots').classList.remove('bad');
-  $('pinOk').disabled=pinBusy||pinBuf.length<4;
+async function act(a){
+  busy=true;draw();
+  try{s=await api('rpc/act',{p_pin:pin,p_action:a});$('net').textContent=''}
+  catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶'}
+  busy=false;draw();
 }
-function showPin(){pinBuf='';pinDots();$('pinPad').hidden=false}
-function hidePin(){$('pinPad').hidden=true;pinBuf='';pinDots()}
-
-$('tabR').onclick=function(){tab(false)};
-$('tabD').onclick=function(){if(!pin){showPin();return}tab(true)};
-$('lockBtn').onclick=function(){pin='';store('mawqaf_pin',null);tab(false)};
-$('add').onclick=function(){act('add')};
-$('sub').onclick=function(){act('sub')};
-$('go').onclick=function(){act('go')};
-$('arr').onclick=function(){act('arr')};
-$('eta').onclick=function(){if(s.cars>0&&s.riders>=SEATS){if(pin)act('go');else showPin()}};
-$('come').onclick=function(){coming(!isComing())};
-'1234567890'.split('').forEach(function(d){
-  $('k'+d).onclick=function(){if(!pinBusy&&pinBuf.length<8){pinBuf+=d;pinDots()}};
-});
-$('pinBack').onclick=function(){if(!pinBusy){pinBuf=pinBuf.slice(0,-1);pinDots()}};
-$('pinCancel').onclick=function(){if(!pinBusy)hidePin()};
-$('pinOk').onclick=function(){
-  if(pinBusy||pinBuf.length<4)return;
-  pinBusy=true; pinDots();
-  api('rpc/act',{p_pin:pinBuf,p_action:'check'}).then(function(){
-    pin=pinBuf; store('mawqaf_pin',pin); $('net').textContent='';
-    pinBusy=false; hidePin(); tab(true);
-  }).catch(function(e){
-    pinBusy=false;
-    if(e.message==='28000'){
-      $('pinDots').classList.add('bad');
-      $('pinDots').textContent='✕ ✕ ✕';
-      setTimeout(function(){pinBuf='';pinDots()},700);
-    }else{
-      $('net').textContent='⚠️ 📶'; pinDots();
-    }
-  });
-};
-
-draw();
-load();
-coming(null);
-setInterval(function(){load();coming(null)},10000);
-setInterval(function(){
-  if(isComing()){
-    $('come').innerHTML='<span>✓</span>'+icon('clock')+'<span>'+fmtLeft()+'</span>';
-  }else if(since>0){
-    draw(); coming(null);
+let device='',since=0;
+try{device=localStorage.getItem('device')||'';since=+localStorage.getItem('since')||0}catch(e){}
+if(!device){device=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('device',device)}catch(e){}}
+const isComing=()=>Date.now()-since<600000;
+async function coming(on){
+  try{
+    const n=await api('rpc/coming_now',{p_device:device,p_on:on});
+    if(on!==null){since=on?Date.now():0;try{localStorage.setItem('since',since)}catch(e){}}
+    $('waiting').innerHTML=n?`<span aria-hidden="true">🙋</span><span>${num(n)}</span>`:'';
+    $('waiting').setAttribute('aria-label',`ناس جاية: ${n}`);
+    $('net').textContent='';
+  }catch(e){if(on!==null)$('net').textContent='⚠️ 📶'}
+  $('come').setAttribute('aria-pressed',isComing());
+}
+$('come').onclick=()=>coming(!isComing());
+for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
+function tab(d){$('come').hidden=d;$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d)}
+$('tabR').onclick=()=>tab(false);
+$('tabD').onclick=async()=>{
+  if(!pin){
+    const p=prompt('الرقم السري 🔑');if(!p)return;
+    try{await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent=''}
+    catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶';return}
   }
-},1000);
+  tab(true);
+};
+const refresh=()=>{load();coming(null)};
+draw();refresh();setInterval(refresh,10000);
 </script>
 </html>
