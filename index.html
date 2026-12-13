@@ -56,7 +56,7 @@ h1{font-size:2rem}
     <h1 aria-label="موقف البلد">🚐 🅿️</h1>
     <p class="note" id="net"></p>
   </header>
-  <div class="row" id="tabs" hidden>
+  <div class="row" id="tabs">
     <button id="tabR" aria-pressed="true" aria-label="أنا راكب">🧍</button>
     <button id="tabD" aria-pressed="false" aria-label="أنا السواق">👨‍✈️</button>
   </div>
@@ -198,6 +198,7 @@ async function openDriver(){
   if(!pin){
     let p='';try{p=localStorage.getItem('pin')||''}catch(e){}
     p=linkPin||p||prompt('🔑 🔢');if(!p)return;
+    p=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
     try{mine=await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent='';try{localStorage.setItem('pin',p)}catch(e){}}
     catch(e){
       if(e.message==='28000'){try{localStorage.removeItem('pin')}catch(x){}$('net').textContent='⛔ 🔑'}
@@ -207,10 +208,11 @@ async function openDriver(){
   tab(true);draw();
 }
 $('tabD').onclick=openDriver;
-$('tabs').hidden=!driverLink;
 addEventListener('hashchange',()=>location.reload());
 const refresh=()=>{load();coming(null)};
 draw();refresh();setInterval(refresh,10000);
-if(driverLink)openDriver();
+// موبايل السواق بيفتح على شاشته على طول
+let saved='';try{saved=localStorage.getItem('pin')||''}catch(e){}
+if(driverLink||saved)openDriver();
 </script>
 </html>
