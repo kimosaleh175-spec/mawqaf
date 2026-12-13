@@ -33,6 +33,12 @@ svg{width:44px;height:44px;fill:currentColor;flex:none}
 #loadCar .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;font-weight:900;color:var(--stop)}
 button.hot{background:var(--go);border-color:var(--go);color:var(--on)}
 button.hot .plus{color:var(--on)}
+#driver button{flex-direction:column;gap:2px}
+button .lbl{font-size:1.05rem;font-weight:800;line-height:1.2}
+.flip svg{transform:scaleX(-1)}
+#errBox{font-size:2.6rem;font-weight:900;min-height:3.2rem;display:none}
+#errBox.show{display:block}
+#lockBtn{width:100%;min-height:56px;font-size:1.6rem}
 .big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
 .cars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;color:var(--accent)}
 .upd{color:var(--muted);display:flex;align-items:center;gap:6px}
@@ -84,17 +90,19 @@ header{display:flex;justify-content:space-between;align-items:center}
     <div class="cars" id="queue" role="img"></div>
     <div class="big" id="coming" role="img"></div>
     <div class="upd"><svg aria-hidden="true"><use href="#clock"/></svg><span id="upd"></span></div>
+    <div id="errBox" role="alert"></div>
   </section>
   <section id="rider" hidden>
     <button id="comeBtn" aria-pressed="false" aria-label="أنا جاي"></button>
   </section>
   <section id="driver" hidden>
     <div class="row">
-      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg></button>
-      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg></button>
-      <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus"><svg aria-hidden="true"><use href="#out"/></svg></span></button>
-      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg></button>
+      <button id="add" aria-label="راكب ركب"><span class="sign plus">+</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">ركب</span></button>
+      <button id="sub" aria-label="شيل راكب"><span class="sign minus">−</span><svg aria-hidden="true"><use href="#man"/></svg><span class="lbl">نزل</span></button>
+      <button id="go" aria-label="العربية طلعت"><svg aria-hidden="true"><use href="#bus"/></svg><span class="plus flip"><svg aria-hidden="true"><use href="#out"/></svg></span><span class="lbl">طلعت</span></button>
+      <button id="arr" aria-label="عربية وصلت"><span class="plus"><svg aria-hidden="true"><use href="#in"/></svg></span><svg aria-hidden="true"><use href="#bus"/></svg><span class="lbl">وصلت</span></button>
     </div>
+    <button id="lockBtn" aria-label="قفل السواق">🔒</button>
   </section>
 </main>
 <div id="pinPad" hidden role="dialog" aria-label="الرقم السري">
@@ -126,6 +134,9 @@ function device(){
   return d;
 }
 comeAt=Number(readStore('mawqaf_come_at'))||0;
+pin=readStore('mawqaf_pin')||'';
+let errTo=0;
+function showErr(t){const e=$('errBox');e.textContent=t;e.classList.add('show');clearTimeout(errTo);errTo=setTimeout(()=>e.classList.remove('show'),3000)}
 function comeActive(){return comeAt>0&&Date.now()-comeAt<COME_MS}
 function fmtLeft(){const s=Math.ceil(Math.max(0,COME_MS-(Date.now()-comeAt))/1000);return num(Math.floor(s/60))+':'+String(num(s%60)).padStart(2,'٠')}
 const $=id=>document.getElementById(id);
@@ -154,7 +165,7 @@ function draw(){
   $('seats').innerHTML=Array.from({length:SEATS},(_,i)=>`<div class="seat${i<r?' full':''}">${icon('man')}</div>`).join('');
   $('seats').setAttribute('aria-label',`${r} من ${SEATS}`);
   $('count').innerHTML=!known?'…':has?`${icon('man')}<bdi>${num(r)}</bdi> / <bdi>${num(SEATS)}</bdi>`:`<span class="minus">✕</span>${icon('bus')}`;
-  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
+  $('eta').innerHTML=!has?'':r===SEATS?`<span class="plus flip">${icon('out')}</span>`:`${icon('clock')}<span>${num(Math.max(1,Math.round((SEATS-r)*perRider())))} د</span>`;
   $('eta').style.cursor=has&&r>=SEATS?'pointer':'';
   $('eta').setAttribute('aria-label',has&&r>=SEATS?'العربية مليانة، دوس تطلع':'');
   $('queue').innerHTML=icon('bus').repeat(Math.max(0,s.cars-1));
@@ -180,6 +191,7 @@ function draw(){
   $('go').disabled=busy||!has;
   $('arr').disabled=busy||s.cars>=7;
   $('arr').classList.toggle('hot',known&&s.cars===0&&!busy);
+  $('go').classList.toggle('hot',has&&r>=SEATS&&!busy);
 }
 async function loadComing(){
   const my=comeSeq;
@@ -218,8 +230,8 @@ async function act(a){
     $('net').textContent='';
     if(a==='go'){coming=0;await loadComing()}
   }catch(e){
-    if(e.message==='28000'){pin='';$('net').textContent='⛔ 🔑';showPin()}
-    else $('net').textContent='⚠️ 📶';
+    if(e.message==='28000'){pin='';store('mawqaf_pin',null);$('net').textContent='⛔ 🔑';showErr('⛔ 🔑');showPin()}
+    else{$('net').textContent='⚠️ 📶';showErr('⚠️ 📶')}
   }finally{busy=false;draw()}
 }
 for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
@@ -235,7 +247,7 @@ $('pinCancel').onclick=()=>{if(!pinBusy)hidePin()};
 $('pinOk').onclick=async()=>{
   if(pinBusy||pinBuf.length<4)return;
   pinBusy=true;pinDots();
-  try{await api('rpc/act',{p_pin:pinBuf,p_action:'check'});pin=pinBuf;$('net').textContent='';pinBusy=false;hidePin();tab(true)}
+  try{await api('rpc/act',{p_pin:pinBuf,p_action:'check'});pin=pinBuf;store('mawqaf_pin',pin);$('net').textContent='';pinBusy=false;hidePin();tab(true)}
   catch(e){
     pinBusy=false;
     if(e.message==='28000'){$('pinDots').classList.add('bad');$('pinDots').textContent='✕ ✕ ✕';setTimeout(()=>{pinBuf='';pinDots()},700)}
@@ -243,6 +255,7 @@ $('pinOk').onclick=async()=>{
   }
 };
 $('tabD').onclick=()=>{if(!pin){showPin();return}tab(true)};
+$('lockBtn').onclick=()=>{pin='';store('mawqaf_pin',null);tab(false)};
 draw();load();setInterval(load,10000);
 setInterval(()=>{
   if(comeActive()){$('comeBtn').innerHTML=`<span>✓</span>${icon('clock')}<span>${fmtLeft()}</span>`}
