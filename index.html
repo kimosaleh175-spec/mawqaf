@@ -38,6 +38,14 @@ header{display:flex;justify-content:space-between;align-items:center}
 #comeBtn{width:100%;min-height:96px;font-size:1.6rem;font-weight:800}
 #comeBtn[aria-pressed="true"]{border-color:var(--go);background:var(--go);color:var(--on)}
 #comeBtn[aria-pressed="true"] .plus{color:var(--on)}
+#pinPad{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px;box-sizing:border-box}
+#pinPad[hidden]{display:none}
+.pinBox{background:var(--card);color:var(--fg);border-radius:20px;padding:20px;width:100%;max-width:22rem;display:flex;flex-direction:column;gap:14px;align-items:center;box-sizing:border-box}
+#pinDots{font-size:2.2rem;letter-spacing:.35em;min-height:3rem;color:var(--accent);direction:ltr}
+#pinDots.bad{color:var(--stop)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.keys button{min-height:64px;font-size:1.8rem;font-weight:800}
+#pinOk{width:100%;background:var(--go);color:var(--on);border-color:var(--go);font-size:2rem}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
 <svg hidden xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -78,6 +86,18 @@ header{display:flex;justify-content:space-between;align-items:center}
     </div>
   </section>
 </main>
+<div id="pinPad" hidden role="dialog" aria-label="الرقم السري">
+  <div class="pinBox">
+    <div id="pinDots" aria-live="polite">○</div>
+    <div class="keys">
+      <button id="k1">١</button><button id="k2">٢</button><button id="k3">٣</button>
+      <button id="k4">٤</button><button id="k5">٥</button><button id="k6">٦</button>
+      <button id="k7">٧</button><button id="k8">٨</button><button id="k9">٩</button>
+      <button id="pinCancel" aria-label="إلغاء">✕</button><button id="k0">٠</button><button id="pinBack" aria-label="مسح">⌫</button>
+    </div>
+    <button id="pinOk" aria-label="تأكيد" disabled>✓</button>
+  </div>
+</div>
 <script>
 // حط هنا بيانات مشروعك من Supabase
 const URL_DB='https://nkjlkuqehxramhmjdwgw.supabase.co';
@@ -85,7 +105,7 @@ const KEY='sb_publishable_yfAyVN6iMMi3NujR4okHyQ_G8rK4U8K';
 
 const SEATS=14;
 let s={cars:0,riders:0,times:[],at:null},pin='',busy=false;
-let coming=0,comingKnown=false,busyCome=false,comeAt=0,memDevice='';
+let coming=0,comingKnown=false,busyCome=false,comeAt=0,memDevice='',comeSeq=0,pinBuf='',pinBusy=false;
 const COME_MS=10*60000;
 function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function readStore(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -96,6 +116,7 @@ function device(){
 }
 comeAt=Number(readStore('mawqaf_come_at'))||0;
 function comeActive(){return comeAt>0&&Date.now()-comeAt<COME_MS}
+function fmtLeft(){const s=Math.ceil(Math.max(0,COME_MS-(Date.now()-comeAt))/1000);return num(Math.floor(s/60))+':'+String(num(s%60)).padStart(2,'٠')}
 const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString('ar-EG');
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
@@ -130,9 +151,8 @@ function draw(){
     const enough=has&&coming>0&&coming>=(SEATS-r);
     $('coming').innerHTML=`${icon('man')}<span class="${enough?'enough':''}"><bdi>${num(coming)}</bdi></span>`;
     $('coming').setAttribute('aria-label',`${coming} جايين`);
-    const rem=Math.max(1,Math.ceil((COME_MS-(Date.now()-comeAt))/60000));
     $('comeBtn').setAttribute('aria-pressed',active);
-    $('comeBtn').innerHTML=active?`<span>✓</span>${icon('clock')}<span>${num(rem)} د</span>`:`${icon('man')}<span class="plus">${icon('out')}</span>${icon('bus')}`;
+    $('comeBtn').innerHTML=active?`<span>✓</span>${icon('clock')}<span>${fmtLeft()}</span>`:`${icon('man')}<span class="plus">${icon('out')}</span>${icon('bus')}`;
     $('comeBtn').disabled=busyCome;
   }
   $('add').disabled=busy||!has||r>=SEATS;
@@ -141,13 +161,15 @@ function draw(){
   $('arr').disabled=busy||s.cars>=7;
 }
 async function loadComing(){
+  const my=comeSeq;
   try{
     const rows=await api('rpc/coming_state',{p_device:device()});
+    if(my!==comeSeq)return;
     coming=Number(rows[0].n)||0;comingKnown=true;
     if(rows[0].mine===false&&comeAt>0&&Date.now()-comeAt>15000){comeAt=0;store('mawqaf_come_at',null)}
   }catch(e){
-    try{const n=await api('rpc/coming_count',{});coming=Number(n)||0;comingKnown=true}
-    catch(e2){comingKnown=false}
+    try{const n=await api('rpc/coming_count',{});if(my!==comeSeq)return;coming=Number(n)||0;comingKnown=true}
+    catch(e2){if(my===comeSeq)comingKnown=false}
   }
 }
 async function load(){
@@ -159,7 +181,7 @@ async function load(){
 }
 $('comeBtn').onclick=async()=>{
   if(busyCome)return;
-  busyCome=true;draw();
+  busyCome=true;comeSeq++;draw();
   try{
     if(comeActive()){coming=Number(await api('rpc/cancel_come',{p_device:device()}))||0;comeAt=0;store('mawqaf_come_at',null)}
     else{coming=Number(await api('rpc/come',{p_device:device()}))||0;comeAt=Date.now();store('mawqaf_come_at',String(comeAt))}
@@ -176,14 +198,27 @@ async function act(a){
 for(const a of ['add','sub','go','arr'])$(a).onclick=()=>act(a);
 function tab(d){$('driver').hidden=!d;$('tabD').setAttribute('aria-pressed',d);$('tabR').setAttribute('aria-pressed',!d);draw()}
 $('tabR').onclick=()=>tab(false);
-$('tabD').onclick=async()=>{
-  if(!pin){
-    const p=prompt('الرقم السري 🔑');if(!p)return;
-    try{await api('rpc/act',{p_pin:p,p_action:'check'});pin=p;$('net').textContent=''}
-    catch(e){$('net').textContent=e.message==='28000'?'⛔ 🔑':'⚠️ 📶';return}
+function pinDots(){$('pinDots').textContent=pinBuf?'●'.repeat(pinBuf.length):'○';$('pinDots').classList.remove('bad');$('pinOk').disabled=pinBusy||pinBuf.length<4}
+function showPin(){pinBuf='';pinDots();$('pinPad').hidden=false}
+function hidePin(){$('pinPad').hidden=true;pinBuf='';pinDots()}
+for(const d of '1234567890')$('k'+d).onclick=()=>{if(!pinBusy&&pinBuf.length<8){pinBuf+=d;pinDots()}};
+$('pinBack').onclick=()=>{if(!pinBusy){pinBuf=pinBuf.slice(0,-1);pinDots()}};
+$('pinCancel').onclick=()=>{if(!pinBusy)hidePin()};
+$('pinOk').onclick=async()=>{
+  if(pinBusy||pinBuf.length<4)return;
+  pinBusy=true;pinDots();
+  try{await api('rpc/act',{p_pin:pinBuf,p_action:'check'});pin=pinBuf;$('net').textContent='';pinBusy=false;hidePin();tab(true)}
+  catch(e){
+    pinBusy=false;
+    if(e.message==='28000'){$('pinDots').classList.add('bad');$('pinDots').textContent='✕ ✕ ✕';setTimeout(()=>{pinBuf='';pinDots()},700)}
+    else{$('net').textContent='⚠️ 📶';pinDots()}
   }
-  tab(true);
 };
+$('tabD').onclick=()=>{if(!pin){showPin();return}tab(true)};
 draw();load();setInterval(load,10000);
+setInterval(()=>{
+  if(comeActive()){$('comeBtn').innerHTML=`<span>✓</span>${icon('clock')}<span>${fmtLeft()}</span>`}
+  else if(comeAt>0){draw();loadComing().then(draw)}
+},1000);
 </script>
 </html>
